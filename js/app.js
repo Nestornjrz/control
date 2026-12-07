@@ -882,6 +882,9 @@ function appUrl() {
   return new URL('./', location.href).href;
 }
 
+// Quién hizo la app: va en el mensaje de invitación y en la imagen del QR.
+const CREDITO = 'Hecho por Nestor · +595 984 263 723';
+
 function appInviteText() {
   return [
     `Te comparto la app *${APP_NAME}*: sirve para llevar los clientes, sus autos y los servicios que se les hacen, aun sin internet.`,
@@ -891,6 +894,8 @@ function appInviteText() {
     'Para instalarla:',
     '• Android: ábrela en Chrome y toca "Instalar" (o menú ⋮ → "Agregar a la pantalla principal").',
     '• iPhone: ábrela en Safari, toca Compartir → "Agregar a inicio".',
+    '',
+    `_${CREDITO}_`,
   ].join('\n');
 }
 
@@ -918,10 +923,17 @@ function qrSvg(qr, label) {
     <rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
 }
 
-// Imagen PNG con el nombre de la app, el QR y el enlace, lista para enviar o imprimir.
+// Imagen PNG con el nombre de la app, el QR, el enlace y quién la hizo, lista para enviar o imprimir.
 function qrPng(qr, url) {
   const W = 900;
-  const H = 1120;
+  const n = qr.getModuleCount();
+  const scale = Math.floor(760 / (n + QR_QUIET * 2));
+  const qrSize = scale * (n + QR_QUIET * 2);
+  const x0 = Math.round((W - qrSize) / 2);
+  const y0 = 140;
+  const bandTop = y0 + qrSize + 150;
+  const BAND = 110;
+  const H = bandTop + BAND;
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -933,11 +945,13 @@ function qrPng(qr, url) {
   ctx.font = '600 56px "Segoe UI", system-ui, sans-serif';
   ctx.fillText(APP_NAME, W / 2, 95);
 
-  const n = qr.getModuleCount();
-  const scale = Math.floor(760 / (n + QR_QUIET * 2));
-  const qrSize = scale * (n + QR_QUIET * 2);
-  const x0 = Math.round((W - qrSize) / 2);
-  const y0 = 140;
+  // Franja de abajo con el crédito y el teléfono.
+  ctx.fillStyle = '#0f6cbd';
+  ctx.fillRect(0, bandTop, W, BAND);
+  ctx.fillStyle = '#fff';
+  ctx.font = '600 36px "Segoe UI", system-ui, sans-serif';
+  ctx.fillText(CREDITO, W / 2, bandTop + 68, W - 40);
+
   ctx.fillStyle = '#000';
   for (let r = 0; r < n; r++) {
     for (let c = 0; c < n; c++) {
