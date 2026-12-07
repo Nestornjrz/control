@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Control de Servicios</title>
+  <meta name="description" content="Clientes, autos y servicios en el celular, aun sin internet. Comparte la base de datos por WhatsApp.">
+  <meta name="theme-color" content="#0f6cbd">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Control">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="vendor/sqljs/sql-wasm.js" defer></script>
+  <script src="vendor/qrcode/qrcode.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+<!--ICONOS: Fluent UI System Icons (MIT)-->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="i-wrench" viewBox="0 0 24 24"><path d="M11 7.5a5.5 5.5 0 0 1 7.66-5.06.75.75 0 0 1 .24 1.22L16.3 6.25l1.44 1.44 2.59-2.59a.75.75 0 0 1 1.22.24 5.49 5.49 0 0 1-6.35 7.5l-8.3 8.32a2.87 2.87 0 1 1-4.07-4.06l8.31-8.31Q11 8.16 11 7.5m5.5-4a4 4 0 0 0-3.8 5.27c.1.27.03.57-.18.77L3.9 18.16a1.37 1.37 0 0 0 1.94 1.94l8.63-8.62c.2-.2.5-.27.76-.18a4 4 0 0 0 5.25-4.22l-1.85 1.85c-.48.48-1.28.48-1.76 0l-1.8-1.8a1.25 1.25 0 0 1 0-1.76l1.85-1.85z"/></symbol>
+<symbol id="i-wrench-f" viewBox="0 0 24 24"><path d="M16.5 2a5.5 5.5 0 0 0-5.35 6.79l-8.3 8.31a2.87 2.87 0 1 0 4.05 4.06l8.31-8.31a5.51 5.51 0 0 0 6.5-7.1.75.75 0 0 0-1.23-.29l-2.45 2.45c-.3.29-.77.29-1.06 0l-.88-.88a.75.75 0 0 1 0-1.06l2.45-2.45a.75.75 0 0 0-.3-1.24A6 6 0 0 0 16.5 2"/></symbol>
+<symbol id="i-people" viewBox="0 0 24 24"><path d="M5.5 8a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0M8 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8m7.5 5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0M17 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6m-2.75 13.04q1.04.44 2.75.46c2.28 0 3.59-.7 4.3-1.56a3 3 0 0 0 .7-1.73v-.03c0-1.2-.97-2.18-2.18-2.18H14.1q.6.63.81 1.5h4.91a.7.7 0 0 1 .68.7l-.04.18q-.05.25-.32.6C19.8 17.42 18.97 18 17 18c-.98 0-1.67-.15-2.17-.34q-.14.62-.58 1.38M4.25 14C3.01 14 2 15 2 16.25v.28l.01.2q.02.21.1.53c.09.42.29.98.68 1.55C3.61 19.97 5.17 21 8 21s4.39-1.03 5.2-2.2a4.5 4.5 0 0 0 .8-2.27v-.28c0-1.24-1-2.25-2.25-2.25zm-.75 2.5v-.25c0-.41.34-.75.75-.75h7.5c.41 0 .75.34.75.75v.34l-.06.33c-.07.28-.2.65-.46 1.02-.5.71-1.56 1.56-3.98 1.56s-3.49-.85-3.98-1.56a3 3 0 0 1-.52-1.43"/></symbol>
+<symbol id="i-people-f" viewBox="0 0 24 24"><path d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8m9 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6M4.25 14C3.01 14 2 15 2 16.25v.25S2 21 8 21s6-4.5 6-4.5v-.25c0-1.24-1-2.25-2.25-2.25zM17 19.5a7 7 0 0 1-2.75-.46 5.5 5.5 0 0 0 .75-2.49v-.3c0-.87-.34-1.66-.9-2.25h5.7c1.22 0 2.2.98 2.2 2.2 0 0 0 3.3-5 3.3"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M5.75 3C6.99 3 8 4 8 5.25v13.5a2.25 2.25 0 1 1-4.5 0V5.25C3.5 4 4.5 3 5.75 3m6.5 4c1.24 0 2.25 1 2.25 2.25v9.5a2.25 2.25 0 1 1-4.5 0v-9.5C10 8 11 7 12.25 7m6.5 4c1.24 0 2.25 1 2.25 2.25v5.5a2.25 2.25 0 1 1-4.5 0v-5.5c0-1.24 1-2.25 2.25-2.25m-13-6.5a.75.75 0 0 0-.75.75v13.5a.75.75 0 0 0 1.5 0V5.25a.75.75 0 0 0-.75-.75m6.5 4a.75.75 0 0 0-.75.75v9.5a.75.75 0 0 0 1.5 0v-9.5a.75.75 0 0 0-.75-.75m6.5 4a.75.75 0 0 0-.75.75v5.5a.75.75 0 0 0 1.5 0v-5.5a.75.75 0 0 0-.75-.75"/></symbol>
+<symbol id="i-chart-f" viewBox="0 0 24 24"><path d="M5.75 3C6.99 3 8 4 8 5.25v13.5a2.25 2.25 0 1 1-4.5 0V5.25C3.5 4 4.5 3 5.75 3m6.5 4c1.24 0 2.25 1 2.25 2.25v9.5a2.25 2.25 0 1 1-4.5 0v-9.5C10 8 11 7 12.25 7m6.5 4c1.24 0 2.25 1 2.25 2.25v5.5a2.25 2.25 0 1 1-4.5 0v-5.5c0-1.24 1-2.25 2.25-2.25"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.01 2.25q1.11.01 2.18.25c.32.07.55.33.59.65l.17 1.53a1.38 1.38 0 0 0 1.92 1.11l1.4-.61c.3-.13.64-.06.85.17a10 10 0 0 1 2.2 3.8c.1.3 0 .63-.26.82l-1.25.92a1.38 1.38 0 0 0 0 2.22l1.25.92c.26.19.36.52.27.82a10 10 0 0 1-2.2 3.8.75.75 0 0 1-.85.17l-1.4-.62a1.38 1.38 0 0 0-1.93 1.12l-.17 1.52a.75.75 0 0 1-.58.65 9.5 9.5 0 0 1-4.4 0 .75.75 0 0 1-.57-.65l-.17-1.52a1.38 1.38 0 0 0-1.93-1.11l-1.4.62a.75.75 0 0 1-.85-.18 10 10 0 0 1-2.2-3.8c-.1-.3 0-.63.26-.82l1.25-.92a1.38 1.38 0 0 0 0-2.22l-1.24-.92a.75.75 0 0 1-.28-.82 10 10 0 0 1 2.2-3.8c.23-.23.57-.3.86-.17l1.4.62c.4.17.86.15 1.25-.08.38-.22.63-.6.68-1.04l.17-1.53a.75.75 0 0 1 .58-.65q1.08-.24 2.2-.25m0 1.5q-.67 0-1.35.12l-.11.97a2.9 2.9 0 0 1-4.03 2.33l-.9-.4A8 8 0 0 0 4.29 9.1l.8.59a2.88 2.88 0 0 1 0 4.64l-.8.59a8 8 0 0 0 1.35 2.32l.9-.4a2.88 2.88 0 0 1 4.02 2.32l.1.99q1.35.22 2.7 0l.1-.99a2.88 2.88 0 0 1 4.02-2.32l.9.4a8 8 0 0 0 1.35-2.32l-.8-.59a2.88 2.88 0 0 1 0-4.64l.8-.59a8 8 0 0 0-1.35-2.32l-.9.4q-.55.24-1.15.24c-1.47 0-2.7-1.1-2.86-2.57l-.11-.97q-.68-.11-1.34-.12M12 8.25a3.75 3.75 0 1 1 0 7.5 3.75 3.75 0 0 1 0-7.5m0 1.5a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5"/></symbol>
+<symbol id="i-settings-f" viewBox="0 0 24 24"><path d="M12.01 2.25q1.11.01 2.18.25c.32.07.55.33.59.65l.17 1.53a1.38 1.38 0 0 0 1.92 1.11l1.4-.61c.3-.13.64-.06.85.17a10 10 0 0 1 2.2 3.8c.1.3 0 .63-.26.82l-1.25.92a1.38 1.38 0 0 0 0 2.22l1.25.92c.26.19.36.52.27.82a10 10 0 0 1-2.2 3.8.75.75 0 0 1-.85.17l-1.4-.62a1.38 1.38 0 0 0-1.93 1.12l-.17 1.52a.75.75 0 0 1-.58.65 9.5 9.5 0 0 1-4.4 0 .75.75 0 0 1-.57-.65l-.17-1.52a1.38 1.38 0 0 0-1.93-1.11l-1.4.62a.75.75 0 0 1-.85-.18 10 10 0 0 1-2.2-3.8c-.1-.3 0-.63.26-.82l1.25-.92a1.38 1.38 0 0 0 0-2.22l-1.24-.92a.75.75 0 0 1-.28-.82 10 10 0 0 1 2.2-3.8c.23-.23.57-.3.86-.17l1.4.62c.4.17.86.15 1.25-.08.38-.22.63-.6.68-1.04l.17-1.53a.75.75 0 0 1 .58-.65q1.08-.24 2.2-.25M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="M16.1 17.16a8 8 0 1 1 1.06-1.06l4.62 4.62a.75.75 0 1 1-1.06 1.06zM17.5 11a6.5 6.5 0 1 0-13 0 6.5 6.5 0 0 0 13 0"/></symbol>
+<symbol id="i-add" viewBox="0 0 24 24"><path d="M12 3.25c.41 0 .75.34.75.75v7.25H20a.75.75 0 0 1 0 1.5h-7.25V20a.75.75 0 0 1-1.5 0v-7.25H4a.75.75 0 0 1 0-1.5h7.25V4c0-.41.34-.75.75-.75"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M10.25 3a.75.75 0 0 1 0 1.5h-3.5c-1.24 0-2.25 1-2.25 2.25v10.5l.01.23a2.25 2.25 0 0 0 2.24 2.02h10.5c1.24 0 2.25-1 2.25-2.25v-2a.75.75 0 0 1 1.5 0v2A3.75 3.75 0 0 1 17.25 21H6.75c-2 0-3.64-1.58-3.75-3.56V6.75A3.75 3.75 0 0 1 6.75 3zm4.69-.93a.8.8 0 0 1 .8.11l7 6a.75.75 0 0 1 .03 1.11l-7 6.75a.75.75 0 0 1-1.27-.54v-2.98a7 7 0 0 0-2.94.77 11.4 11.4 0 0 0-3.69 3.3l-.27.36a.75.75 0 0 1-1.35-.45c0-2.86.69-5.59 2.17-7.63a8 8 0 0 1 6.08-3.34V2.65q.07-.4.44-.58M16 6.25c0 .41-.34.75-.75.75a6.6 6.6 0 0 0-5.62 2.75 10 10 0 0 0-1.72 4.5q1.5-1.56 2.97-2.3a9 9 0 0 1 4.37-.95.75.75 0 0 1 .75.75v1.98l5.13-4.95L16 4.38z"/></symbol>
+<symbol id="i-qr" viewBox="0 0 24 24"><path d="M8 6H6v2h2zm-5-.75C3 4.01 4 3 5.25 3h3.5C9.99 3 11 4 11 5.25v3.5C11 9.99 10 11 8.75 11h-3.5C4.01 11 3 10 3 8.75zm2.25-.75a.75.75 0 0 0-.75.75v3.5c0 .41.34.75.75.75h3.5c.41 0 .75-.34.75-.75v-3.5a.75.75 0 0 0-.75-.75zM6 16h2v2H6zm-3-.75C3 14.01 4 13 5.25 13h3.5C9.99 13 11 14 11 15.25v3.5C11 19.99 10 21 8.75 21h-3.5C4.01 21 3 20 3 18.75zm2.25-.75a.75.75 0 0 0-.75.75v3.5c0 .41.34.75.75.75h3.5c.41 0 .75-.34.75-.75v-3.5a.75.75 0 0 0-.75-.75zM18 6h-2v2h2zm-2.75-3C14.01 3 13 4 13 5.25v3.5C13 9.99 14 11 15.25 11h3.5C19.99 11 21 10 21 8.75v-3.5C21 4.01 20 3 18.75 3zm-.75 2.25c0-.41.34-.75.75-.75h3.5c.41 0 .75.34.75.75v3.5c0 .41-.34.75-.75.75h-3.5a.75.75 0 0 1-.75-.75zM13 13h2.75v2.75H13zm5.25 2.75h-2.5v2.5H13V21h2.75v-2.75h2.5V21H21v-2.75h-2.75zm0 0V13H21v2.75z"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M18.25 20.5a.75.75 0 1 1 0 1.5h-13a.75.75 0 1 1 0-1.5zm-6.6-18.49h.1c.38 0 .7.28.74.64l.01.1v13.7l3.72-3.73a.75.75 0 0 1 .98-.07l.08.07c.27.27.3.68.07.98l-.07.08-5 5a.75.75 0 0 1-.97.07l-.09-.07-5-5a.75.75 0 0 1 .98-1.13l.08.07L11 16.43V2.76c0-.38.28-.7.65-.75h.1z"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M18.25 3.51a.75.75 0 1 0 0-1.5h-13a.75.75 0 1 0 0 1.5zM11.65 22h.1c.38 0 .7-.28.74-.64l.01-.1V7.56l3.72 3.72c.27.27.68.29.98.07l.08-.07a.75.75 0 0 0 .07-.98l-.07-.08-5-5a.75.75 0 0 0-.97-.07l-.09.07-5 5a.75.75 0 0 0 .98 1.13l.08-.07L11 7.58v13.67c0 .38.28.7.65.75"/></symbol>
+<symbol id="i-dismiss" viewBox="0 0 24 24"><path d="m4.4 4.55.07-.08a.75.75 0 0 1 .98-.07l.08.07L12 10.94l6.47-6.47a.75.75 0 1 1 1.06 1.06L13.06 12l6.47 6.47c.27.27.3.68.07.98l-.07.08a.75.75 0 0 1-.98.07l-.08-.07L12 13.06l-6.47 6.47a.75.75 0 0 1-1.06-1.06L10.94 12 4.47 5.53a.75.75 0 0 1-.07-.98l.07-.08z"/></symbol>
+<symbol id="i-delete" viewBox="0 0 24 24"><path d="M10 5h4a2 2 0 1 0-4 0M8.5 5a3.5 3.5 0 1 1 7 0h5.75a.75.75 0 0 1 0 1.5h-1.32l-1.17 12.11A3.75 3.75 0 0 1 15.03 22H8.97a3.75 3.75 0 0 1-3.73-3.39L4.07 6.5H2.75a.75.75 0 0 1 0-1.5zm2 4.75a.75.75 0 0 0-1.5 0v7.5a.75.75 0 0 0 1.5 0zM14.25 9c.41 0 .75.34.75.75v7.5a.75.75 0 0 1-1.5 0v-7.5c0-.41.34-.75.75-.75m-7.52 9.47a2.25 2.25 0 0 0 2.24 2.03h6.06c1.15 0 2.12-.88 2.24-2.03L18.42 6.5H5.58z"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M20.95 3.05a3.6 3.6 0 0 0-5.06 0L3.94 15c-.4.4-.7.92-.82 1.48l-1.1 4.6a.75.75 0 0 0 .9.9l4.6-1.1A3 3 0 0 0 9 20.07L20.95 8.11a3.6 3.6 0 0 0 0-5.06m-4 1.06a2.08 2.08 0 1 1 2.94 2.94l-.89.89L16.06 5zM15 6.06 17.94 9l-10 10a1.6 1.6 0 0 1-.76.43l-3.42.8.82-3.4q.1-.45.42-.77z"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><path d="M17.75 3C19.55 3 21 4.46 21 6.25v11.5c0 1.8-1.46 3.25-3.25 3.25H6.25A3.25 3.25 0 0 1 3 17.75V6.25C3 4.45 4.46 3 6.25 3zm1.75 5.5h-15v9.25c0 .97.78 1.75 1.75 1.75h11.5c.97 0 1.75-.78 1.75-1.75zm-11.75 6a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5m4.25 0a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5m-4.25-4a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5m4.25 0a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5m4.25 0a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5m1.5-6H6.25c-.97 0-1.75.78-1.75 1.75V7h15v-.75c0-.97-.78-1.75-1.75-1.75"/></symbol>
+<symbol id="i-database" viewBox="0 0 24 24"><path d="M4 6c0-.7.32-1.3.77-1.78a6 6 0 0 1 1.8-1.2A14 14 0 0 1 12 2c2.08 0 4 .38 5.43 1.02q1.1.48 1.8 1.2c.45.49.77 1.09.77 1.78v12c0 .7-.32 1.3-.77 1.78q-.7.72-1.8 1.2A14 14 0 0 1 12 22c-2.08 0-4-.38-5.43-1.02a6 6 0 0 1-1.8-1.2A2.6 2.6 0 0 1 4 18zm1.5 0c0 .2.09.46.37.75q.4.46 1.31.86c1.2.54 2.9.89 4.82.89s3.62-.35 4.82-.89q.9-.4 1.31-.86c.28-.3.37-.54.37-.75s-.09-.46-.37-.75q-.4-.46-1.31-.86c-1.2-.54-2.9-.89-4.82-.89s-3.62.35-4.82.89q-.9.4-1.31.86c-.28.3-.37.54-.37.75m13 2.4a7 7 0 0 1-1.07.58A14 14 0 0 1 12 10c-2.08 0-4-.38-5.43-1.02A7 7 0 0 1 5.5 8.4V18c0 .2.09.46.37.75q.4.46 1.31.86c1.2.54 2.9.89 4.82.89s3.62-.35 4.82-.89q.9-.4 1.31-.86c.28-.3.37-.54.37-.75z"/></symbol>
+<symbol id="i-table" viewBox="0 0 24 24"><path d="M8.75 11.5h6.5c.97 0 1.75.78 1.75 1.75v4c0 .97-.78 1.75-1.75 1.75h-6.5C7.78 19 7 18.22 7 17.25v-4c0-.97.78-1.75 1.75-1.75m-.25 1.75v1.25H10V13H8.75a.25.25 0 0 0-.25.25m0 2.75v1.25q.02.23.25.25H10V16zm3 0v1.5h3.75q.23-.02.25-.25V16zm4-1.5v-1.25a.25.25 0 0 0-.25-.25H11.5v1.5zM13.59 2.59c-.37-.37-.9-.59-1.42-.59H6a2 2 0 0 0-2 2v16c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42zM18 20.5H6a.5.5 0 0 1-.5-.5V4c0-.27.22-.5.5-.5h6V8c0 1.1.9 2 2 2h4.5v10a.5.5 0 0 1-.5.5m-.62-12H14a.5.5 0 0 1-.5-.5V4.62z"/></symbol>
+<symbol id="i-check-f" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20m3.22 6.97-4.47 4.47-1.97-1.97a.75.75 0 0 0-1.06 1.06l2.5 2.5c.3.3.77.3 1.06 0l5-5a.75.75 0 1 0-1.06-1.06"/></symbol>
+<symbol id="i-clock-f" viewBox="0 0 24 24"><path d="M15.25 13.5h-4a.75.75 0 0 1-.75-.75v-6a.75.75 0 0 1 1.5 0V12h3.25a.75.75 0 0 1 0 1.5M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M8.47 4.22c-.3.3-.3.77 0 1.06L15.19 12l-6.72 6.72a.75.75 0 1 0 1.06 1.06l7.25-7.25c.3-.3.3-.77 0-1.06L9.53 4.22a.75.75 0 0 0-1.06 0"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15.53 4.22c.3.3.3.77 0 1.06L8.81 12l6.72 6.72a.75.75 0 1 1-1.06 1.06l-7.25-7.25a.75.75 0 0 1 0-1.06l7.25-7.25c.3-.3.77-.3 1.06 0"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M4.22 8.47c.3-.3.77-.3 1.06 0L12 15.19l6.72-6.72a.75.75 0 1 1 1.06 1.06l-7.25 7.25c-.3.3-.77.3-1.06 0L4.22 9.53a.75.75 0 0 1 0-1.06"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M10.73 19.8a.75.75 0 0 0 1.04-1.1l-6.25-5.95h14.73a.75.75 0 0 0 0-1.5H5.52l6.25-5.95a.75.75 0 0 0-1.04-1.1l-7.42 7.08a1 1 0 0 0 0 1.44z"/></symbol>
+<symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="M3.28 2.22a.75.75 0 1 0-1.06 1.06l4.63 4.63a6 6 0 0 0-.77 2.1A4.5 4.5 0 0 0 6.5 19h11q.21 0 .42-.02l2.8 2.8a.75.75 0 0 0 1.06-1.06zM16.44 17.5H6.5a3 3 0 1 1 0-6h.26c.4 0 .73-.31.75-.71q.04-.96.45-1.77zm4.06-3c0 .78-.3 1.5-.79 2.03l1.06 1.06a4.48 4.48 0 0 0-2.85-7.57A6 6 0 0 0 8.99 5.8l1.11 1.1a4.5 4.5 0 0 1 6.4 3.87c.01.4.34.72.74.72h.26a3 3 0 0 1 3 3"/></symbol>
+<symbol id="i-warning-f" viewBox="0 0 24 24"><path d="M9.14 3.7a3.25 3.25 0 0 1 5.72 0l6.74 12.5a3.25 3.25 0 0 1-2.86 4.8H5.25a3.25 3.25 0 0 1-2.86-4.8zM12 15a1 1 0 1 0 0 2 1 1 0 0 0 0-2m0-7.5a.75.75 0 0 0-.75.75v4.5a.75.75 0 0 0 1.5 0v-4.5A.75.75 0 0 0 12 7.5"/></symbol>
+<symbol id="i-info-f" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20m0 8.5a.75.75 0 0 0-.75.75v5a.75.75 0 0 0 1.5 0v-5a.75.75 0 0 0-.75-.75M12 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/></symbol>
+<symbol id="i-error-f" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20m0 12.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2M12 7a.75.75 0 0 0-.75.75v4.6a.75.75 0 0 0 1.5-.1v-4.5l-.01-.1a.75.75 0 0 0-.75-.65"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M15.8 3c1.49 0 2.79 1.01 3.15 2.46L19.34 7h.91c.38 0 .7.28.74.65l.01.1c0 .38-.28.7-.65.74l-.1.01h-.54l.21.83c.65.4 1.08 1.1 1.08 1.92v8.5c0 .96-.78 1.75-1.75 1.75h-1.5c-.97 0-1.75-.79-1.75-1.75V18.5H8v1.25c0 .96-.78 1.75-1.75 1.75h-1.5C3.78 21.5 3 20.7 3 19.75v-8.5c0-.81.43-1.53 1.08-1.92l.2-.83h-.53a.75.75 0 0 1-.74-.65L3 7.75c0-.38.28-.7.65-.74l.1-.01h.91l.39-1.54A3.25 3.25 0 0 1 8.2 3zM6.5 18.5h-2v1.25c0 .13.11.25.25.25h1.5c.14 0 .25-.12.25-.25zm13 0h-2v1.25c0 .13.11.25.25.25h1.5c.14 0 .25-.12.25-.25zm-.75-8H5.25a.75.75 0 0 0-.75.75V17h15v-5.75a.75.75 0 0 0-.75-.75m-8.5 3.5h3.5a.75.75 0 0 1 .1 1.5h-3.6a.75.75 0 0 1-.1-1.5zh3.5zM17 12a1 1 0 1 1 0 2 1 1 0 0 1 0-2M7 12a1 1 0 1 1 0 2 1 1 0 0 1 0-2m8.8-7.5H8.2c-.8 0-1.5.55-1.7 1.33L5.71 9H18.3l-.8-3.18c-.19-.77-.89-1.32-1.7-1.32"/></symbol>
+<symbol id="i-person-add" viewBox="0 0 24 24"><path d="M17.5 12a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11m-5.48 2q-.45.7-.7 1.5H4.24a.75.75 0 0 0-.75.75v.58c0 .53.2 1.05.54 1.46C5.3 19.76 7.26 20.5 10 20.5q.9 0 1.68-.1.37.74.91 1.36Q11.4 22 10 22q-4.74.01-7.1-2.74a3.8 3.8 0 0 1-.9-2.43v-.58C2 15 3.01 14 4.25 14zm5.48 0h-.09a.5.5 0 0 0-.4.41l-.01.09V17H14.4a.5.5 0 0 0-.4.41v.18c.04.2.2.37.4.4l.1.01H17v2.59c.05.2.2.37.41.4l.09.01h.09a.5.5 0 0 0 .4-.41l.01-.09V18h2.6a.5.5 0 0 0 .4-.41v-.18a.5.5 0 0 0-.4-.4l-.1-.01H18v-2.59a.5.5 0 0 0-.41-.4zM10 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10m0 1.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7"/></symbol>
+<symbol id="i-money" viewBox="0 0 24 24"><path d="M10.5 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6M9 11a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0M2 7.25C2 6.01 3 5 4.25 5h12.5C17.99 5 19 6 19 7.25v7.5c0 1.24-1 2.25-2.25 2.25H4.25C3.01 17 2 16 2 14.75zm2.25-.75a.75.75 0 0 0-.75.75V8h.75c.41 0 .75-.34.75-.75V6.5zm-.75 6h.75c1.24 0 2.25 1 2.25 2.25v.75h8v-.75c0-1.24 1-2.25 2.25-2.25h.75v-3h-.75c-1.24 0-2.25-1-2.25-2.25V6.5h-8v.75c0 1.24-1 2.25-2.25 2.25H3.5zm14-4.5v-.75a.75.75 0 0 0-.75-.75H16v.75c0 .41.34.75.75.75zm0 6h-.75a.75.75 0 0 0-.75.75v.75h.75c.41 0 .75-.34.75-.75zm-14 .75c0 .41.34.75.75.75H5v-.75a.75.75 0 0 0-.75-.75H3.5zm.9 3.75A3 3 0 0 0 7 20h10.25A4.75 4.75 0 0 0 22 15.25V10a3 3 0 0 0-1.5-2.6v7.85c0 1.8-1.46 3.25-3.25 3.25z"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="m14.78 2.22 4.5 4.5c.26.26.29.68.07.97l-.07.08-4.5 4.5a.75.75 0 0 1-1.13-.97l.07-.08L16.94 8H5.24a.75.75 0 0 1-.74-.65v-.1c0-.38.27-.7.64-.75h11.8l-3.22-3.22a.75.75 0 0 1-.07-.98l.07-.08a.75.75 0 0 1 .98-.07zl4.5 4.5zm4.72 14.43v.1c0 .38-.28.7-.64.74l-.1.01H7.06l3.22 3.22c.27.27.3.68.08.98l-.08.08a.75.75 0 0 1-.97.07l-.09-.07-4.5-4.5a.75.75 0 0 1-.07-.97l.07-.09 4.5-4.5a.75.75 0 0 1 1.14.98l-.08.08L7.07 16h11.69c.38 0 .7.28.74.65v.1z"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1-4.59 18.89L3.6 21.96a1.25 1.25 0 0 1-1.54-1.54l1.06-3.83A10 10 0 0 1 12 2m0 1.5a8.5 8.5 0 0 0-7.43 12.64l.15.27-1.1 3.98 3.98-1.11.27.15A8.5 8.5 0 1 0 12 3.5M8.75 13h4.5a.75.75 0 0 1 .1 1.5h-4.6a.75.75 0 0 1-.1-1.5zh4.5zm0-3.5h6.5a.75.75 0 0 1 .1 1.5h-6.6a.75.75 0 0 1-.1-1.5zh6.5z"/></symbol>
+<symbol id="i-sync" viewBox="0 0 24 24"><path d="M16.25 5.18c-.25.33-.19.8.14 1.05a7.24 7.24 0 0 1-3.6 12.98l.68-.68a.75.75 0 0 0-.98-1.13l-.08.07-2 2a.75.75 0 0 0-.07.98l.07.08 2 2a.75.75 0 0 0 1.13-.98l-.07-.08-.75-.75A8.75 8.75 0 0 0 17.3 5.04a.75.75 0 0 0-1.05.14m-5.72-3.71c-.3.3-.3.77 0 1.06l.75.75a8.75 8.75 0 0 0-4.85 15.47.75.75 0 1 0 .96-1.16A7.23 7.23 0 0 1 11.2 4.8l-.68.68a.75.75 0 1 0 1.06 1.06l2-2c.3-.3.3-.77 0-1.06l-2-2a.75.75 0 0 0-1.06 0"/></symbol>
+</svg>
+<!--/ICONOS-->
+
+  <div id="splash" class="splash" role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="splashText">Abriendo la base de datos…</p>
+  </div>
+
+  <header class="appbar">
+    <svg class="ic appbar-logo" aria-hidden="true"><use href="#i-wrench"/></svg>
+    <h1 id="viewTitle" class="appbar-title">Servicios</h1>
+    <span id="offlineBadge" class="appbar-badge" hidden><svg class="ic" aria-hidden="true"><use href="#i-cloud-off"/></svg>Sin conexión</span>
+    <button id="shareDbTopBtn" class="btn-icon on-brand" type="button" aria-label="Compartir base de datos" title="Compartir base de datos">
+      <svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>
+    </button>
+  </header>
+
+  <div class="messages">
+    <div id="updateBar" class="msgbar msgbar-info" role="status" hidden>
+      <svg class="ic msgbar-icon" aria-hidden="true"><use href="#i-info-f"/></svg>
+      <span class="msgbar-text">Hay una versión nueva de la app.</span>
+      <button id="updateBtn" class="btn btn-sm" type="button">Actualizar</button>
+    </div>
+    <div id="backupBar" class="msgbar msgbar-warning" role="status" hidden>
+      <svg class="ic msgbar-icon" aria-hidden="true"><use href="#i-warning-f"/></svg>
+      <span id="backupText" class="msgbar-text"></span>
+      <button id="backupNowBtn" class="btn btn-sm" type="button">Respaldar</button>
+      <button id="backupLaterBtn" class="btn-icon btn-icon-sm" type="button" aria-label="Recordar mañana" title="Recordar mañana">
+        <svg class="ic" aria-hidden="true"><use href="#i-dismiss"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <main>
+    <!-- Servicios -->
+    <section id="view-servicios" class="view" aria-label="Servicios">
+      <div class="view-tools">
+        <div class="searchbox">
+          <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="qServicios" type="search" placeholder="Buscar cliente, cédula, chapa o trabajo" aria-label="Buscar servicios" autocomplete="off" enterkeyhint="search">
+          <button class="searchbox-clear" type="button" aria-label="Borrar búsqueda" hidden><svg class="ic" aria-hidden="true"><use href="#i-dismiss"/></svg></button>
+        </div>
+        <div id="estadoTabs" class="tablist" role="tablist" aria-label="Filtrar por estado de pago">
+          <button class="tab" role="tab" type="button" data-estado="todos" aria-selected="true">Todos</button>
+          <button class="tab" role="tab" type="button" data-estado="pendiente" aria-selected="false">Pendientes</button>
+          <button class="tab" role="tab" type="button" data-estado="pagado" aria-selected="false">Pagados</button>
+        </div>
+      </div>
+      <p id="serviciosResumen" class="caption list-caption"></p>
+      <ul id="listaServicios" class="list"></ul>
+      <button id="masServicios" class="btn btn-subtle btn-block more-btn" type="button" hidden>Mostrar más</button>
+      <div id="serviciosVacio" class="empty" hidden>
+        <svg class="ic" aria-hidden="true"><use href="#i-wrench"/></svg>
+        <p class="empty-title" id="serviciosVacioTitulo"></p>
+        <p id="serviciosVacioTexto"></p>
+      </div>
+    </section>
+
+    <!-- Clientes -->
+    <section id="view-clientes" class="view" aria-label="Clientes" hidden>
+      <div class="view-tools">
+        <div class="searchbox">
+          <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="qClientes" type="search" placeholder="Buscar por nombre, cédula o chapa" aria-label="Buscar clientes" autocomplete="off" enterkeyhint="search">
+          <button class="searchbox-clear" type="button" aria-label="Borrar búsqueda" hidden><svg class="ic" aria-hidden="true"><use href="#i-dismiss"/></svg></button>
+        </div>
+      </div>
+      <p id="clientesResumen" class="caption list-caption"></p>
+      <ul id="listaClientes" class="list"></ul>
+      <button id="masClientes" class="btn btn-subtle btn-block more-btn" type="button" hidden>Mostrar más</button>
+      <div id="clientesVacio" class="empty" hidden>
+        <svg class="ic" aria-hidden="true"><use href="#i-people"/></svg>
+        <p class="empty-title" id="clientesVacioTitulo"></p>
+        <p id="clientesVacioTexto"></p>
+      </div>
+    </section>
+
+    <!-- Resumen -->
+    <section id="view-resumen" class="view" aria-label="Resumen" hidden>
+      <div class="card">
+        <div class="card-header">
+          <svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>
+          <h2 class="subtitle">Mes</h2>
+          <div class="month-nav">
+            <button id="mesPrev" class="btn-icon btn-icon-sm" type="button" aria-label="Mes anterior"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <span id="mesLabel" class="month-label" aria-live="polite"></span>
+            <button id="mesNext" class="btn-icon btn-icon-sm" type="button" aria-label="Mes siguiente"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><span class="stat-label">Servicios</span><span id="stCantidad" class="stat-value"></span></div>
+          <div class="stat"><span class="stat-label">Total</span><span id="stTotal" class="stat-value"></span></div>
+          <div class="stat"><span class="stat-label"><svg class="ic ic-success" aria-hidden="true"><use href="#i-check-f"/></svg>Cobrado</span><span id="stCobrado" class="stat-value"></span></div>
+          <div class="stat"><span class="stat-label"><svg class="ic ic-warning" aria-hidden="true"><use href="#i-clock-f"/></svg>Pendiente</span><span id="stPendiente" class="stat-value"></span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <svg class="ic" aria-hidden="true"><use href="#i-money"/></svg>
+          <h2 class="subtitle">Por cobrar</h2>
+        </div>
+        <p class="caption">Total pendiente, de todos los meses</p>
+        <p id="pendienteTotal" class="hero"></p>
+        <ul id="listaPendientes" class="rows"></ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>
+          <h2 class="subtitle">Últimos 12 meses</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th scope="col">Mes</th><th scope="col" class="n">Servicios</th><th scope="col" class="n">Total (Gs.)</th><th scope="col" class="n">Pendiente (Gs.)</th></tr></thead>
+            <tbody id="tablaMeses"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ajustes -->
+    <section id="view-ajustes" class="view" aria-label="Ajustes" hidden>
+      <div class="card">
+        <div class="card-header">
+          <svg class="ic" aria-hidden="true"><use href="#i-database"/></svg>
+          <h2 class="subtitle">Base de datos</h2>
+        </div>
+        <p id="dbInfo"></p>
+        <p id="backupInfo" class="caption"></p>
+        <button id="shareDbBtn" class="btn btn-primary btn-block" type="button">
+          <svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Compartir base de datos
+        </button>
+        <p class="caption">Envíala por WhatsApp (a ti mismo o a otro celular), correo o Drive. Sirve de respaldo y para pasar los datos a otro celular.</p>
+        <button id="downloadDbBtn" class="btn btn-block" type="button">
+          <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Descargar archivo SQLite
+        </button>
+        <p class="caption">Para abrirla en la computadora con un programa de SQLite, por ejemplo DB Browser for SQLite.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>
+          <h2 class="subtitle">Recibir una base de datos</h2>
+        </div>
+        <p><strong>Android:</strong> en WhatsApp mantén presionado el archivo, toca <strong>Compartir</strong> y elige <strong>Control</strong>.</p>
+        <p><strong>iPhone:</strong> en WhatsApp abre el archivo, toca Compartir → <strong>Guardar en Archivos</strong>, y luego impórtalo aquí.</p>
+        <label class="btn btn-block file-btn">
+          <svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>Importar archivo
+          <input id="importInput" type="file" hidden>
+        </label>
+        <p class="caption">Al importar puedes combinarla con tus datos o reemplazarlos.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <svg class="ic" aria-hidden="true"><use href="#i-table"/></svg>
+          <h2 class="subtitle">Exportar para Excel</h2>
+        </div>
+        <p class="muted">Un archivo CSV con todos los servicios: fecha, cliente, cédula, auto, chapa, descripción, monto y estado.</p>
+        <button id="csvBtn" class="btn btn-block" type="button">
+          <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Exportar CSV
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <svg class="ic" aria-hidden="true"><use href="#i-qr"/></svg>
+          <h2 class="subtitle">Compartir la aplicación</h2>
+        </div>
+        <p class="muted">Envía el enlace con las instrucciones para instalarla, o muestra el código QR para que lo escaneen.</p>
+        <div class="btn-row">
+          <a id="shareAppWhatsapp" class="btn" href="#" target="_blank" rel="noopener">
+            <svg class="ic whatsapp-ic" aria-hidden="true"><use href="#i-chat"/></svg>WhatsApp
+          </a>
+          <button id="shareAppOtherBtn" class="btn" type="button">
+            <svg class="ic" aria-hidden="true"><use href="#i-share"/></svg><span>Otras apps</span>
+          </button>
+        </div>
+        <button id="qrBtn" class="btn btn-block" type="button">
+          <svg class="ic" aria-hidden="true"><use href="#i-qr"/></svg>Mostrar código QR
+        </button>
+      </div>
+
+      <div id="installCard" class="card" hidden>
+        <div class="card-header">
+          <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>
+          <h2 class="subtitle">Instalar la app</h2>
+        </div>
+        <p id="installText" class="muted"></p>
+        <button id="installBtn" class="btn btn-primary btn-block" type="button" hidden>Instalar</button>
+      </div>
+
+      <p id="storageInfo" class="caption center" style="margin-top:16px"></p>
+    </section>
+
+    <button id="fab" class="fab" type="button">
+      <svg class="ic" aria-hidden="true"><use href="#i-add"/></svg><span id="fabLabel">Nuevo servicio</span>
+    </button>
+  </main>
+
+  <nav class="tabbar" role="tablist" aria-label="Secciones">
+    <button class="tabbar-item" role="tab" type="button" data-view="servicios" aria-selected="true">
+      <svg class="ic ic-reg" aria-hidden="true"><use href="#i-wrench"/></svg><svg class="ic ic-fill" aria-hidden="true"><use href="#i-wrench-f"/></svg>Servicios
+    </button>
+    <button class="tabbar-item" role="tab" type="button" data-view="clientes" aria-selected="false">
+      <svg class="ic ic-reg" aria-hidden="true"><use href="#i-people"/></svg><svg class="ic ic-fill" aria-hidden="true"><use href="#i-people-f"/></svg>Clientes
+    </button>
+    <button class="tabbar-item" role="tab" type="button" data-view="resumen" aria-selected="false">
+      <svg class="ic ic-reg" aria-hidden="true"><use href="#i-chart"/></svg><svg class="ic ic-fill" aria-hidden="true"><use href="#i-chart-f"/></svg>Resumen
+    </button>
+    <button class="tabbar-item" role="tab" type="button" data-view="ajustes" aria-selected="false">
+      <svg class="ic ic-reg" aria-hidden="true"><use href="#i-settings"/></svg><svg class="ic ic-fill" aria-hidden="true"><use href="#i-settings-f"/></svg>Ajustes
+    </button>
+  </nav>
+
+  <!-- Nuevo / editar servicio -->
+  <dialog id="dlgServicio" class="dialog dialog-full" aria-labelledby="servicioTitulo">
+    <form id="formServicio" class="dialog-form" novalidate>
+      <header class="dialog-header">
+        <button class="btn-icon" type="button" data-close aria-label="Cerrar"><svg class="ic" aria-hidden="true"><use href="#i-dismiss"/></svg></button>
+        <h2 id="servicioTitulo" class="dialog-title">Nuevo servicio</h2>
+      </header>
+      <div class="dialog-body">
+        <div class="field" data-field="cliente">
+          <span class="field-label" id="servicioClienteLabel">Cliente<span class="req" aria-hidden="true">*</span></span>
+          <button id="servicioClienteBtn" class="picker" type="button" aria-labelledby="servicioClienteLabel servicioClienteTxt">
+            <span id="servicioClienteTxt" class="picker-value placeholder">Elegir cliente</span>
+            <svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+          </button>
+          <p class="field-msg" hidden></p>
+        </div>
+
+        <div class="field" data-field="auto">
+          <span class="field-label" id="servicioAutoLabel">Auto<span class="req" aria-hidden="true">*</span></span>
+          <div id="servicioAutos" class="radio-cards" role="radiogroup" aria-labelledby="servicioAutoLabel"></div>
+          <p id="servicioAutosHint" class="field-hint" hidden></p>
+          <div><button id="servicioAgregarAuto" class="btn btn-subtle btn-sm" type="button"><svg class="ic" aria-hidden="true"><use href="#i-add"/></svg>Agregar auto</button></div>
+          <p class="field-msg" hidden></p>
+        </div>
+
+        <div class="field" data-field="fecha">
+          <label class="field-label" for="servicioFecha">Fecha<span class="req" aria-hidden="true">*</span></label>
+          <span class="input"><input id="servicioFecha" type="date" required></span>
+          <p class="field-msg" hidden></p>
+        </div>
+
+        <div class="field" data-field="descripcion">
+          <label class="field-label" for="servicioDescripcion">Descripción del servicio<span class="req" aria-hidden="true">*</span></label>
+          <span class="input input-textarea"><textarea id="servicioDescripcion" rows="3" maxlength="1000" placeholder="Ej.: Cambio de aceite y filtro" autocapitalize="sentences"></textarea></span>
+          <p class="field-msg" hidden></p>
+        </div>
+
+        <div class="field" data-field="monto">
+          <label class="field-label" for="servicioMonto">Monto<span class="req" aria-hidden="true">*</span></label>
+          <span class="input"><span class="input-before">Gs.</span><input id="servicioMonto" type="text" inputmode="numeric" autocomplete="off" placeholder="0" maxlength="17"></span>
+          <p class="field-msg" hidden></p>
+        </div>
+
+        <div class="field" data-field="pagado">
+          <span class="field-label" id="servicioPagadoLabel">Estado<span class="req" aria-hidden="true">*</span></span>
+          <div class="radio-group" role="radiogroup" aria-labelledby="servicioPagadoLabel">
+            <label class="radio radio-pendiente"><input type="radio" name="pagado" value="0"><span class="radio-dot"></span><svg class="ic" aria-hidden="true"><use href="#i-clock-f"/></svg>Pendiente</label>
+            <label class="radio radio-pagado"><input type="radio" name="pagado" value="1"><span class="radio-dot"></span><svg class="ic" aria-hidden="true"><use href="#i-check-f"/></svg>Pagado</label>
+          </div>
+          <p class="field-msg" hidden></p>
+        </div>
+      </div>
+      <footer class="dialog-actions">
+        <button id="servicioBorrar" class="btn btn-subtle btn-danger-text" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-delete"/></svg>Eliminar</button>
+        <span class="spacer"></span>
+        <button class="btn" type="button" data-close>Cancelar</button>
+        <button class="btn btn-primary" type="submit">Guardar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Elegir cliente -->
+  <dialog id="dlgElegir" class="dialog dialog-full dialog-gray" aria-labelledby="elegirTitulo">
+    <div class="dialog-form">
+      <header class="dialog-header">
+        <button class="btn-icon" type="button" data-close aria-label="Volver"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
+        <h2 id="elegirTitulo" class="dialog-title">Elegir cliente</h2>
+      </header>
+      <div class="dialog-body">
+        <div class="view-tools">
+          <div class="searchbox">
+            <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+            <input id="qElegir" type="search" placeholder="Nombre, cédula o chapa" aria-label="Buscar cliente" autocomplete="off" enterkeyhint="search">
+            <button class="searchbox-clear" type="button" aria-label="Borrar búsqueda" hidden><svg class="ic" aria-hidden="true"><use href="#i-dismiss"/></svg></button>
+          </div>
+          <button id="elegirNuevo" class="btn btn-block" type="button"><svg class="ic" aria-hidden="true"><use href="#i-person-add"/></svg>Nuevo cliente</button>
+        </div>
+        <ul id="listaElegir" class="list"></ul>
+        <p id="elegirVacio" class="empty-sm" hidden></p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Nuevo / editar cliente -->
+  <dialog id="dlgCliente" class="dialog dialog-full" aria-labelledby="clienteTitulo">
+    <form id="formCliente" class="dialog-form" novalidate>
+      <header class="dialog-header">
+        <button class="btn-icon" type="button" data-close aria-label="Cerrar"><svg class="ic" aria-hidden="true"><use href="#i-dismiss"/></svg></button>
+        <h2 id="clienteTitulo" class="dialog-title">Nuevo cliente</h2>
+      </header>
+      <div class="dialog-body">
+        <div class="field" data-field="cedula">
+          <label class="field-label" for="clienteCedula">Número de cédula<span class="req" aria-hidden="true">*</span></label>
+          <span class="input"><input id="clienteCedula" type="text" inputmode="numeric" autocomplete="off" maxlength="25" placeholder="Ej.: 1.234.567"></span>
+          <p class="field-msg" hidden></p>
+        </div>
+        <div class="field" data-field="nombre">
+          <label class="field-label" for="clienteNombre">Nombre y apellido<span class="req" aria-hidden="true">*</span></label>
+          <span class="input"><input id="clienteNombre" type="text" autocomplete="off" autocapitalize="words" maxlength="100" placeholder="Ej.: Juan Pérez"></span>
+          <p class="field-msg" hidden></p>
+        </div>
+      </div>
+      <footer class="dialog-actions">
+        <button class="btn" type="button" data-close>Cancelar</button>
+        <button class="btn btn-primary" type="submit">Guardar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Nuevo / editar auto -->
+  <dialog id="dlgAuto" class="dialog dialog-full" aria-labelledby="autoTitulo">
+    <form id="formAuto" class="dialog-form" novalidate>
+      <header class="dialog-header">
+        <button class="btn-icon" type="button" data-close aria-label="Cerrar"><svg class="ic" aria-hidden="true"><use href="#i-dismiss"/></svg></button>
+        <h2 id="autoTitulo" class="dialog-title">Nuevo auto</h2>
+      </header>
+      <div class="dialog-body">
+        <p id="autoDueno" class="caption" style="margin-bottom:16px"></p>
+        <div class="field" data-field="marca">
+          <label class="field-label" for="autoMarca">Marca<span class="req" aria-hidden="true">*</span></label>
+          <span class="input"><input id="autoMarca" type="text" list="marcas" autocomplete="off" autocapitalize="words" maxlength="40" placeholder="Ej.: Toyota"></span>
+          <p class="field-msg" hidden></p>
+        </div>
+        <div class="field" data-field="modelo">
+          <label class="field-label" for="autoModelo">Modelo<span class="req" aria-hidden="true">*</span></label>
+          <span class="input"><input id="autoModelo" type="text" autocomplete="off" autocapitalize="words" maxlength="60" placeholder="Ej.: Corolla"></span>
+          <p class="field-msg" hidden></p>
+        </div>
+        <div class="field" data-field="anio">
+          <label class="field-label" for="autoAnio">Año<span class="req" aria-hidden="true">*</span></label>
+          <span class="input"><input id="autoAnio" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="Ej.: 2015"></span>
+          <p class="field-msg" hidden></p>
+        </div>
+        <div class="field" data-field="chapa">
+          <label class="field-label" for="autoChapa">Número de chapa<span class="req" aria-hidden="true">*</span></label>
+          <span class="input"><input id="autoChapa" type="text" autocomplete="off" autocapitalize="characters" maxlength="15" placeholder="Ej.: ABC 123"></span>
+          <p class="field-msg" hidden></p>
+        </div>
+        <datalist id="marcas"></datalist>
+      </div>
+      <footer class="dialog-actions">
+        <button id="autoBorrar" class="btn btn-subtle btn-danger-text" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-delete"/></svg>Eliminar</button>
+        <span class="spacer"></span>
+        <button class="btn" type="button" data-close>Cancelar</button>
+        <button class="btn btn-primary" type="submit">Guardar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Ficha del cliente -->
+  <dialog id="dlgFicha" class="dialog dialog-full dialog-gray" aria-labelledby="fichaNombre">
+    <div class="dialog-form">
+      <header class="dialog-header">
+        <button class="btn-icon" type="button" data-close aria-label="Volver"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
+        <h2 class="dialog-title">Cliente</h2>
+        <button id="fichaEditar" class="btn-icon" type="button" aria-label="Editar cliente" title="Editar cliente"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg></button>
+        <button id="fichaBorrar" class="btn-icon" type="button" aria-label="Eliminar cliente" title="Eliminar cliente"><svg class="ic" aria-hidden="true"><use href="#i-delete"/></svg></button>
+      </header>
+      <div class="dialog-body">
+        <div class="persona">
+          <span id="fichaAvatar" class="avatar avatar-lg" aria-hidden="true"></span>
+          <div class="persona-text">
+            <p id="fichaNombre" class="title3"></p>
+            <p id="fichaCedula" class="muted"></p>
+          </div>
+        </div>
+        <div class="stats stats-3">
+          <div class="stat"><span class="stat-label">Servicios</span><span id="fichaCantidad" class="stat-value"></span></div>
+          <div class="stat"><span class="stat-label">Total</span><span id="fichaTotal" class="stat-value"></span></div>
+          <div class="stat"><span class="stat-label"><svg class="ic ic-warning" aria-hidden="true"><use href="#i-clock-f"/></svg>Pendiente</span><span id="fichaPendiente" class="stat-value"></span></div>
+        </div>
+        <button id="fichaNuevoServicio" class="btn btn-primary btn-block" type="button" style="margin-top:12px">
+          <svg class="ic" aria-hidden="true"><use href="#i-add"/></svg>Nuevo servicio
+        </button>
+
+        <div class="section-head">
+          <h3 class="subtitle">Autos</h3>
+          <button id="fichaAgregarAuto" class="btn btn-subtle btn-sm" type="button"><svg class="ic" aria-hidden="true"><use href="#i-add"/></svg>Agregar auto</button>
+        </div>
+        <ul id="fichaAutos" class="list"></ul>
+        <p id="fichaSinAutos" class="empty-sm" hidden>Este cliente todavía no tiene autos.</p>
+
+        <div class="section-head">
+          <h3 id="fichaServTitulo" class="subtitle">Servicios</h3>
+          <button id="fichaVerTodos" class="btn btn-subtle btn-sm" type="button" hidden>Ver todos</button>
+        </div>
+        <ul id="fichaServicios" class="list"></ul>
+        <p id="fichaSinServicios" class="empty-sm" hidden>Todavía no hay servicios.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Importar -->
+  <dialog id="dlgImportar" class="dialog" aria-labelledby="importTitulo">
+    <div class="dialog-form">
+      <div class="dialog-body">
+        <h2 id="importTitulo" class="dialog-title">Importar base de datos</h2>
+        <p id="importInfo" style="margin-top:8px"></p>
+        <div class="choice">
+          <button id="importCombinar" class="choice-btn" type="button">
+            <svg class="ic" aria-hidden="true"><use href="#i-sync"/></svg>
+            <span><strong>Combinar con mis datos</strong><span class="caption">Agrega lo que falta y actualiza lo que se cambió después. No borra nada.</span></span>
+          </button>
+          <button id="importReemplazar" class="choice-btn danger" type="button">
+            <svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>
+            <span><strong>Reemplazar todo</strong><span class="caption">Borra los datos de este celular y deja solo los del archivo.</span></span>
+          </button>
+        </div>
+      </div>
+      <footer class="dialog-actions">
+        <button class="btn" type="button" data-close>Cancelar</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Confirmar -->
+  <dialog id="dlgConfirmar" class="dialog dialog-alert" role="alertdialog" aria-labelledby="confTitulo" aria-describedby="confMensaje">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-body">
+        <h2 id="confTitulo" class="dialog-title"></h2>
+        <p id="confMensaje"></p>
+      </div>
+      <footer class="dialog-actions">
+        <button id="confNo" class="btn" value="no">Cancelar</button>
+        <button id="confSi" class="btn btn-primary" value="si">Aceptar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Código QR -->
+  <dialog id="dlgQr" class="dialog" aria-labelledby="qrTitulo">
+    <div class="dialog-form">
+      <div class="dialog-body qr-body">
+        <h2 id="qrTitulo" class="dialog-title">Código QR de la app</h2>
+        <p class="muted" style="margin-top:4px">Que lo escaneen con la cámara del celular para abrir la app e instalarla.</p>
+        <div id="qrBox" class="qr-box"></div>
+        <p id="qrUrl" class="qr-url"></p>
+      </div>
+      <footer class="dialog-actions">
+        <button class="btn" type="button" data-close>Cerrar</button>
+        <button id="qrShareBtn" class="btn btn-primary" type="button"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>Compartir imagen</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <svg class="ic" aria-hidden="true"><use id="toastIcon" href="#i-info-f"/></svg>
+    <span id="toastText"></span>
+  </div>
+</body>
+</html>
