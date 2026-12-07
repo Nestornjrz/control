@@ -4,6 +4,8 @@ App web instalable (PWA) para llevar los clientes, sus autos y los servicios que
 
 App publicada: https://nestornjrz.github.io/control/
 
+Hecha por **Nestor** · +595 984 263 723. En la sección **Acerca de** de la app están los botones para escribirle por WhatsApp, llamarlo o enviarle un SMS.
+
 ## Datos
 
 | Tabla | Campos | Reglas |

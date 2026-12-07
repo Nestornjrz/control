@@ -10,7 +10,9 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 const PAGE = 50;
 const BACKUP_DAYS = 7;
-const TITLES = { servicios: 'Servicios', clientes: 'Clientes', resumen: 'Resumen', ajustes: 'Ajustes' };
+const TITLES = {
+  servicios: 'Servicios', clientes: 'Clientes', resumen: 'Resumen', ajustes: 'Ajustes', acerca: 'Acerca de',
+};
 const MARCAS = ['Audi', 'BMW', 'BYD', 'Changan', 'Chery', 'Chevrolet', 'Citroën', 'Daihatsu', 'Fiat', 'Ford',
   'Geely', 'Great Wall', 'Honda', 'Hyundai', 'Isuzu', 'JAC', 'Jeep', 'Kia', 'Land Rover', 'Mazda',
   'Mercedes-Benz', 'Mitsubishi', 'Nissan', 'Peugeot', 'Renault', 'Subaru', 'Suzuki', 'Toyota', 'Volkswagen', 'Volvo'];
@@ -160,6 +162,7 @@ function renderView(view) {
     clientes: renderClientes,
     resumen: renderResumen,
     ajustes: renderAjustes,
+    acerca: () => {}, // contenido fijo
   })[view]();
 }
 
@@ -268,7 +271,7 @@ async function renderAjustes() {
     const persisted = await navigator.storage?.persisted?.();
     if (persisted) info += ' El navegador los guarda de forma permanente.';
   } catch { /* sin soporte */ }
-  $('#storageInfo').textContent = `${info} · ${APP_NAME}`;
+  $('#storageInfo').textContent = `${info} · ${APP_NAME} · Hecho por Nestor`;
 }
 
 function renderBackupBar() {

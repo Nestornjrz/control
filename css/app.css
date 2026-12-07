@@ -340,6 +340,7 @@ main {
 .card p + p, .card p + .btn, .card .btn + p, .card .btn + .btn, .card .btn-row + .btn,
 .card p + .btn-row, .card p + label.btn, .card label.btn + p { margin-top: 8px; }
 .card .stack > * + * { margin-top: 8px; }
+.card .btn-row > .btn + .btn { margin-top: 0; }
 
 /* Servicio */
 .svc-top, .svc-bottom {
@@ -411,6 +412,36 @@ main {
 .avatar .ic { width: 20px; height: 20px; }
 .avatar-lg { width: 56px; height: 56px; font-size: 20px; }
 .avatar-car { --av-bg: var(--brand-bg2); --av-fg: var(--brand-fg); }
+.avatar-xl { width: 88px; height: 88px; font-size: 36px; --av-bg: var(--brand); --av-fg: #fff; box-shadow: var(--shadow8); }
+
+/* ---------- Acerca de ---------- */
+
+.autor {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: 24px 16px 16px;
+}
+.autor-kicker { margin-top: 12px; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+.autor-nombre { font-size: 28px; line-height: 36px; font-weight: 600; }
+.autor-texto { max-width: 420px; margin-top: 8px; }
+.autor-telefono {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  color: var(--fg1);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+.autor-telefono .ic { width: 24px; height: 24px; color: var(--brand-fg); }
+.autor-telefono:hover { background: var(--bg1-hover); }
+.autor-acciones { display: grid; gap: 8px; width: 100%; max-width: 420px; }
 
 /* ---------- Insignias (Badge) ---------- */
 
