@@ -210,6 +210,40 @@ h1, h2, h3, p { margin: 0; }
 .btn-icon.on-brand:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 .btn-icon.on-brand:active { background: rgba(255, 255, 255, 0.2); }
 .btn-icon.on-brand:focus-visible { outline-color: #fff; }
+.btn-on-brand { background: #fff; color: var(--brand-fg); border-color: transparent; min-width: 0; padding: 5px 12px 5px 10px; }
+.btn-on-brand:hover { background: var(--brand-bg2); border-color: transparent; color: var(--brand-hover); }
+.btn-on-brand:active { background: var(--brand-stroke2); border-color: transparent; }
+.btn-on-brand:focus-visible { outline-color: #fff; }
+
+/* Pasos numerados */
+.steps {
+  list-style: none;
+  counter-reset: paso;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.steps li {
+  counter-increment: paso;
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 10px;
+  align-items: start;
+}
+.steps li::before {
+  content: counter(paso);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--brand-bg2);
+  color: var(--brand-fg);
+  font-size: 12px;
+  font-weight: 600;
+}
+.card .caption + .steps { margin-top: 8px; }
 
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .btn-row > .btn { flex: 1; }

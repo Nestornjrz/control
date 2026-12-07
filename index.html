@@ -69,12 +69,23 @@
     <svg class="ic appbar-logo" aria-hidden="true"><use href="#i-wrench"/></svg>
     <h1 id="viewTitle" class="appbar-title">Servicios</h1>
     <span id="offlineBadge" class="appbar-badge" hidden><svg class="ic" aria-hidden="true"><use href="#i-cloud-off"/></svg>Sin conexión</span>
+    <button id="installTopBtn" class="btn btn-sm btn-on-brand" type="button" hidden>
+      <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Instalar
+    </button>
     <button id="shareDbTopBtn" class="btn-icon on-brand" type="button" aria-label="Compartir base de datos" title="Compartir base de datos">
       <svg class="ic" aria-hidden="true"><use href="#i-share"/></svg>
     </button>
   </header>
 
   <div class="messages">
+    <div id="installBar" class="msgbar msgbar-info" role="status" hidden>
+      <svg class="ic msgbar-icon" aria-hidden="true"><use href="#i-download"/></svg>
+      <span class="msgbar-text">Instala la app para abrirla desde la pantalla de inicio, aun sin internet.</span>
+      <button id="installBarBtn" class="btn btn-sm btn-primary" type="button">Instalar</button>
+      <button id="installBarClose" class="btn-icon btn-icon-sm" type="button" aria-label="Ahora no" title="Ahora no">
+        <svg class="ic" aria-hidden="true"><use href="#i-dismiss"/></svg>
+      </button>
+    </div>
     <div id="updateBar" class="msgbar msgbar-info" role="status" hidden>
       <svg class="ic msgbar-icon" aria-hidden="true"><use href="#i-info-f"/></svg>
       <span class="msgbar-text">Hay una versión nueva de la app.</span>
@@ -180,6 +191,19 @@
 
     <!-- Ajustes -->
     <section id="view-ajustes" class="view" aria-label="Ajustes" hidden>
+      <div id="installCard" class="card" hidden>
+        <div class="card-header">
+          <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>
+          <h2 class="subtitle">Instalar la app</h2>
+        </div>
+        <p class="muted">Queda en la pantalla de inicio con el nombre <strong>Control</strong> y funciona sin internet.</p>
+        <button id="installBtn" class="btn btn-primary btn-block" type="button" hidden>
+          <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Instalar ahora
+        </button>
+        <p id="installStepsTitle" class="caption"></p>
+        <ol id="installSteps" class="steps"></ol>
+      </div>
+
       <div class="card">
         <div class="card-header">
           <svg class="ic" aria-hidden="true"><use href="#i-database"/></svg>
@@ -239,15 +263,6 @@
         <button id="qrBtn" class="btn btn-block" type="button">
           <svg class="ic" aria-hidden="true"><use href="#i-qr"/></svg>Mostrar código QR
         </button>
-      </div>
-
-      <div id="installCard" class="card" hidden>
-        <div class="card-header">
-          <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>
-          <h2 class="subtitle">Instalar la app</h2>
-        </div>
-        <p id="installText" class="muted"></p>
-        <button id="installBtn" class="btn btn-primary btn-block" type="button" hidden>Instalar</button>
       </div>
 
       <p id="storageInfo" class="caption center" style="margin-top:16px"></p>
@@ -500,6 +515,20 @@
         <button id="confSi" class="btn btn-primary" value="si">Aceptar</button>
       </footer>
     </form>
+  </dialog>
+
+  <!-- Cómo instalar -->
+  <dialog id="dlgInstalar" class="dialog" aria-labelledby="instalarTitulo">
+    <div class="dialog-form">
+      <div class="dialog-body">
+        <h2 id="instalarTitulo" class="dialog-title">Instalar la app</h2>
+        <p id="instalarIntro" class="muted" style="margin-top:4px"></p>
+        <ol id="instalarSteps" class="steps"></ol>
+      </div>
+      <footer class="dialog-actions">
+        <button class="btn btn-primary" type="button" data-close>Entendido</button>
+      </footer>
+    </div>
   </dialog>
 
   <!-- Código QR -->

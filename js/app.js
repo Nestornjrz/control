@@ -419,6 +419,7 @@ function openServicio({ id = null, clienteId = null, autoId = null } = {}) {
   } else {
     Object.assign(sf, { id: null, clienteId, autoId });
     $('#servicioFecha').value = isoDate();
+    $('input[name="pagado"][value="0"]', form).checked = true; // Pendiente por defecto
   }
   $('#servicioTitulo').textContent = id ? 'Editar servicio' : 'Nuevo servicio';
   $('#servicioBorrar').hidden = !id;
@@ -1000,30 +1001,98 @@ function setupShareApp() {
 
 /* ---------- Instalación y actualizaciones ---------- */
 
+// Chrome y Edge ofrecen el botón "Instalar" (beforeinstallprompt). En iPhone, o si Chrome
+// todavía no lo ofrece (por ejemplo, si se abrió desde WhatsApp), se muestran los pasos.
 let installPrompt = null;
+let installed = false;
+const IS_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_ANDROID = /android/i.test(navigator.userAgent);
+
+function isStandalone() {
+  return installed || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+}
+
+function installGuide() {
+  if (IS_IOS) {
+    return {
+      title: 'En iPhone o iPad:',
+      steps: [
+        'Abre este enlace en <strong>Safari</strong>.',
+        'Toca el botón <strong>Compartir</strong> (el cuadrado con una flecha hacia arriba).',
+        'Elige <strong>Agregar a inicio</strong> y toca <strong>Agregar</strong>.',
+      ],
+    };
+  }
+  if (IS_ANDROID) {
+    return {
+      title: 'En Android:',
+      steps: [
+        'Si la abriste desde WhatsApp, toca <strong>⋮</strong> (arriba a la derecha) y elige <strong>Abrir en Chrome</strong>.',
+        'En Chrome, toca <strong>⋮</strong> y elige <strong>Instalar app</strong> (o <strong>Agregar a la pantalla principal</strong>).',
+        'Toca <strong>Instalar</strong>. La app queda en la pantalla de inicio como <strong>Control</strong>.',
+      ],
+    };
+  }
+  return {
+    title: 'En la computadora:',
+    steps: [
+      'Ábrela en <strong>Chrome</strong> o <strong>Edge</strong>.',
+      'Haz clic en el ícono de <strong>instalar</strong>, a la derecha de la barra de direcciones (o busca <strong>Instalar</strong> en el menú ⋮).',
+      'Confirma con <strong>Instalar</strong>.',
+    ],
+  };
+}
+
+function renderInstall() {
+  const done = isStandalone();
+  const can = Boolean(installPrompt);
+  const guide = installGuide();
+  const steps = guide.steps.map((s) => `<li><span>${s}</span></li>`).join('');
+  $('#installTopBtn').hidden = done || !can;
+  $('#installBar').hidden = done || localStorage.getItem('avisoInstalarOculto') === '1';
+  $('#installBarBtn').textContent = can ? 'Instalar' : 'Cómo instalar';
+  $('#installCard').hidden = done;
+  $('#installBtn').hidden = !can;
+  $('#installStepsTitle').textContent = can ? `O a mano, ${guide.title.toLowerCase()}` : guide.title;
+  $('#installSteps').innerHTML = steps;
+  $('#instalarIntro').textContent = guide.title;
+  $('#instalarSteps').innerHTML = steps;
+}
+
+async function instalar() {
+  if (!installPrompt) {
+    $('#dlgInstalar').showModal();
+    return;
+  }
+  const prompt = installPrompt;
+  installPrompt = null; // cada aviso de Chrome se puede usar una sola vez
+  prompt.prompt();
+  const { outcome } = await prompt.userChoice;
+  if (outcome === 'accepted') localStorage.setItem('avisoInstalarOculto', '1');
+  renderInstall();
+}
 
 function setupInstall() {
-  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  if (standalone) return;
-  if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
-    $('#installCard').hidden = false;
-    $('#installText').innerHTML = 'En iPhone: abre esta página en <strong>Safari</strong>, toca el botón <strong>Compartir</strong> y luego <strong>“Agregar a inicio”</strong>.';
-  }
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     installPrompt = e;
-    $('#installCard').hidden = false;
-    $('#installText').textContent = 'Instálala para abrirla como una app, sin internet y desde la pantalla de inicio.';
-    $('#installBtn').hidden = false;
+    renderInstall();
   });
-  $('#installBtn').addEventListener('click', async () => {
-    if (!installPrompt) return;
-    installPrompt.prompt();
-    await installPrompt.userChoice;
+  window.addEventListener('appinstalled', () => {
+    installed = true;
     installPrompt = null;
-    $('#installCard').hidden = true;
+    renderInstall();
+    toast('App instalada. Ya la tienes en la pantalla de inicio.', { intent: 'success', ms: 5000 });
   });
-  window.addEventListener('appinstalled', () => { $('#installCard').hidden = true; });
+  for (const id of ['#installTopBtn', '#installBarBtn', '#installBtn']) $(id).addEventListener('click', instalar);
+  $('#installBarClose').addEventListener('click', () => {
+    localStorage.setItem('avisoInstalarOculto', '1');
+    renderInstall();
+    toast('Puedes instalarla cuando quieras desde Ajustes.', { ms: 4000 });
+  });
+  $('#dlgInstalar').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+  renderInstall();
 }
 
 async function setupServiceWorker() {

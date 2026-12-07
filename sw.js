@@ -2,7 +2,7 @@
 // y recibe los archivos que se comparten hacia la app (Android).
 // Cambia VERSION cada vez que publiques cambios en la app.
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL_CACHE = `shell-${VERSION}`;
 const SHARE_INBOX = 'share-inbox';
 

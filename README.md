@@ -48,8 +48,13 @@ Los datos viven solo en el celular. Si hay cambios y pasaron 7 días sin compart
 
 ## Instalar en el celular
 
-- **Android (Chrome):** abre el enlace y toca **Instalar** (o menú ⋮ → *Agregar a la pantalla principal*).
-- **iPhone (Safari):** abre el enlace, toca **Compartir** y luego **Agregar a inicio**.
+Mientras la app no está instalada, arriba aparece el aviso **Instala la app**. Cuando Chrome o Edge ofrecen instalarla, también aparece el botón **Instalar** en la barra azul y en Ajustes, y con un toque se instala. Si el navegador todavía no lo ofrece, el aviso dice **Cómo instalar** y muestra los pasos según el equipo:
+
+- **Android (Chrome):** si la abriste desde WhatsApp, primero ⋮ → *Abrir en Chrome*. Luego ⋮ → *Instalar app* (o *Agregar a la pantalla principal*).
+- **iPhone (Safari):** abre el enlace en Safari, toca **Compartir** y luego **Agregar a inicio**.
+- **Computadora (Chrome o Edge):** el ícono de instalar a la derecha de la barra de direcciones.
+
+Chrome ofrece el botón **Instalar** recién cuando la página se usó un momento; antes de eso valen los pasos de arriba.
 
 ## Publicar una versión nueva
 
